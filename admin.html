@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel ejen rumah sewa</title>
+<meta name="claude:search" content="Panel ejen hartanah untuk mengurus senarai rumah sewa, menjana ayat iklan Facebook dengan variasi dan hashtag, menjadualkan posting Marketplace antara 5.30 hingga 6.30 petang, dan menjana perjanjian penyewaan rumah A4 dengan deposit dikira automatik. Antara muka tab cerah kelabu hangat dan emas.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+.tabs{display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;padding-block:8px}
+.tabs button{border:0;background:transparent;flex:none;color:var(--mute)}
+.tabs button[aria-selected=true]{background:var(--gold);color:var(--goldink)}
+.panel{display:none}.panel.on{display:block}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.out{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:520px;white-space:pre-wrap}
+fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin:0 0 14px;display:grid;gap:12px}
+legend{font:600 17px/1 "Playfair Display",Georgia,serif;color:var(--gold2);padding:0 8px}
+.lrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.lrow .th{width:72px;height:52px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.lrow .th img,.lrow .th svg{width:100%;height:100%;object-fit:cover}
+.lrow .row{justify-content:flex-end}
+.lrow select{width:auto}
+@media(max-width:700px){.lrow{grid-template-columns:56px minmax(0,1fr)}.lrow .th{width:56px;height:44px}.lrow .row{grid-column:1/-1;justify-content:flex-start}}
+.photos{display:flex;gap:8px;flex-wrap:wrap}
+.photos figure{margin:0;position:relative;width:110px}
+.photos img{width:110px;height:76px;object-fit:cover;border-radius:8px}
+.photos figure div{display:flex;gap:2px;margin-top:4px}.photos figure button{min-height:32px;padding:0 8px;font-size:13px;flex:1}
+.nb{display:grid;grid-template-columns:130px minmax(0,1fr) 90px 44px;gap:8px;margin-bottom:8px}
+@media(max-width:600px){.nb{grid-template-columns:1fr 1fr}}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:10px}
+.q.done{opacity:.55}
+.q pre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:6px 0 0;max-height:120px;overflow:auto;background:var(--soft);padding:8px;border-radius:8px}
+.pv{background:#d9d4cb;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;max-height:calc(100vh - 160px);position:sticky;top:76px}
+#agPrint{transform-origin:top left}
+.gate{position:fixed;inset:0;background:radial-gradient(120% 120% at 80% 0%,#f8f1e2,#e6e3dd 65%);z-index:200;display:grid;place-items:center;padding:16px}
+.gate form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(380px,100%);display:grid;gap:12px}
+.ics-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.ics-in label{border:1.5px dashed var(--line);border-radius:10px;padding:10px}
+.ics-in img{max-height:70px;margin-top:6px;border-radius:6px}
+</style>
+<style id="agCss"></style>
+</head>
+<body>
+<div class="gate" id="gate"><form id="gateForm"><h2 style="margin:0">Panel ejen</h2><p class="muted small" id="gateMsg" style="margin:0">Masukkan PIN admin.</p><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN"><button class="pri" type="submit">Masuk</button><a href="index.html" class="small">← Kembali ke laman awam</a></form></div>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" rx="10" fill="none" stroke="#d4b06a"/><path d="M9 21L20 11l11 10M12 19v11h16V19" fill="none" stroke="#d4b06a" stroke-width="1.8" stroke-linejoin="round"/><rect x="17.5" y="23" width="5" height="7" fill="#d4b06a"/></svg>Panel ejen</a>
+  <nav><a href="index.html" target="_blank" rel="noopener">Lihat laman awam ↗</a></nav>
+</div></header>
+<div class="tabs" role="tablist"><div class="wrap" id="tabs">
+  <button role="tab" data-t="rumah" aria-selected="true">Senarai rumah</button>
+  <button role="tab" data-t="iklan">Iklan</button>
+  <button role="tab" data-t="fb">Jadual FB</button>
+  <button role="tab" data-t="agree">Perjanjian</button>
+  <button role="tab" data-t="set">Tetapan &amp; terbit</button>
+</div></div>
+
+<main class="band"><div class="wrap">
+
+<!-- ===== SENARAI RUMAH ===== -->
+<section class="panel on" id="p-rumah">
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Senarai rumah</h2><button class="sun" id="addL">+ Tambah rumah</button></div>
+  <p class="muted small">Tukar status terus di sini (Available / Booked / Rented). Perubahan disimpan di pelayar ini; untuk terbitkan ke laman web, pergi ke <b>Tetapan &amp; terbit</b>.</p>
+  <div id="lList"></div>
+</section>
+
+<!-- ===== IKLAN ===== -->
+<section class="panel" id="p-iklan">
+  <div class="two">
+    <div>
+      <h2>Penjana ayat iklan</h2>
+      <label>Ambil data dari rumah<select id="adL"><option value="">— Isi manual —</option></select></label>
+      <fieldset><legend>Maklumat berubah</legend>
+        <label>Tajuk / nama tempat<input id="ad_title" placeholder="Shop Apartment Taman Bukit Pandan"></label>
+        <label>Lokasi (bandar, negeri)<input id="ad_loc" placeholder="Cheras, Selangor"></label>
+        <div class="grid2">
+          <label>Sewa bulanan (RM)<input id="ad_rent" type="number" min="0" inputmode="decimal"></label>
+          <label>Perabot<select id="ad_furn"><option>Not Furnished</option><option>Partially Furnished</option><option>Fully Furnished</option></select></label>
+          <label>Keluasan (sqft)<input id="ad_sqft" type="number" min="0"></label>
+          <label>Bilik tidur<input id="ad_beds" type="number" min="0"></label>
+          <label>Bilik air<input id="ad_baths" type="number" min="0"></label>
+          <label>Boleh masuk<input id="ad_from" type="date"></label>
+        </div>
+        <label>Kelebihan tambahan (satu baris satu)<textarea id="ad_feat" style="min-height:70px" placeholder="Dekat LRT&#10;Parking 1"></textarea></label>
+      </fieldset>
+      <fieldset><legend>Deposit (kira automatik)</legend>
+        <div class="grid2">
+          <label>Bulan deposit keselamatan<input id="ad_sec" type="number" min="0" step="0.5"></label>
+          <label>Bulan advance rental<input id="ad_adv" type="number" min="0" step="0.5"></label>
+          <label>Utiliti (x sewa)<input id="ad_util" type="number" min="0" step="0.1"></label>
+          <label>Indah Water (RM)<input id="ad_iw" type="number" min="0"></label>
+        </div>
+      </fieldset>
+    </div>
+    <div>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Hasil</h2><span class="muted small" id="adVar"></span></div>
+      <textarea id="adOut" class="out" aria-label="Ayat iklan"></textarea>
+      <label style="margin-top:8px">Hashtag (dijana automatik, boleh ubah)<input id="adTags"></label>
+      <div class="row" style="margin-top:10px">
+        <button class="sun" id="adNew">Jana variasi lain</button>
+        <button class="pri" id="adCopy">Salin</button>
+        <a class="btn wa" id="adWa" href="#" target="_blank" rel="noopener">Kongsi WhatsApp</a>
+        <button id="adSched">Jadualkan ke FB</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== JADUAL FB ===== -->
+<section class="panel" id="p-fb">
+  <h2>Jadual posting FB Marketplace</h2>
+  <div class="box" style="margin-bottom:16px">
+    <p style="margin-top:0">Facebook <b>tidak membenarkan</b> aplikasi luar membuat posting Marketplace secara automatik (tiada API rasmi; bot boleh menyebabkan akaun disekat). Jadi sistem ini buat bahagian yang selamat secara automatik:</p>
+    <ul style="margin:0 0 8px">
+      <li>Setiap posting diberi masa rawak antara <b>5:30 – 6:30 petang</b>.</li>
+      <li>Pada masanya, panel ini (jika terbuka) beri notifikasi dengan butang <b>Salin ayat</b> + <b>Buka Marketplace</b> + muat turun gambar – siap dalam 1 minit.</li>
+      <li>Muat turun fail kalendar (.ics) supaya telefon anda ingatkan walaupun panel ini tertutup – ayat iklan ada dalam nota peringatan.</li>
+    </ul>
+  </div>
+  <div class="row" style="margin-bottom:16px">
+    <label style="width:auto">Mula dari<input id="fbStart" type="date" style="width:auto"></label>
+    <button class="sun" id="fbAll">Jadualkan semua Available (1 rumah sehari)</button>
+    <button id="fbIcs">Muat turun kalendar (.ics)</button>
+    <button id="fbNotif">Aktifkan notifikasi</button>
+  </div>
+  <div id="fbList"></div>
+</section>
+
+<!-- ===== PERJANJIAN ===== -->
+<section class="panel" id="p-agree">
+  <div class="two">
+    <div>
+      <h2>Perjanjian sewa</h2>
+      <label>Rumah<select id="agL"><option value="">— Pilih rumah —</option></select></label>
+      <details style="margin:12px 0"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Tampal mesej WhatsApp permohonan penyewa</summary>
+        <textarea id="agPaste" placeholder="*PERMOHONAN SEWA RUMAH*&#10;Nama: …&#10;No. IC: …"></textarea>
+        <button id="agParse" class="sun" style="margin-top:8px">Isi automatik</button></details>
+      <fieldset><legend>Tuan rumah (pemilik)</legend>
+        <label>Nama owner<input id="g_ownerName"></label>
+        <label>No. IC owner<input id="g_ownerIC"></label>
+        <label>Alamat rumah disewa<textarea id="g_address" style="min-height:64px"></textarea></label>
+      </fieldset>
+      <fieldset><legend>Penyewa</legend>
+        <div class="grid2">
+          <label>Nama penyewa<input id="g_tenantName"></label>
+          <label>No. IC penyewa<input id="g_tenantIC"></label>
+          <label>No. tel. bimbit<input id="g_tenantPhone"></label>
+          <label>Pekerjaan<input id="g_tenantJob"></label>
+        </div>
+        <label>Alamat tetap / asal<input id="g_tenantAddr"></label>
+        <label>Alamat tempat kerja<input id="g_tenantWork"></label>
+      </fieldset>
+      <fieldset><legend>Tempoh, sewa &amp; bayaran</legend>
+        <div class="grid2">
+          <label>Tarikh mula<input id="g_start" type="date"></label>
+          <label>Tempoh (bulan)<input id="g_months" type="number" min="1" value="24"></label>
+          <label>Sewa bulanan (RM)<input id="g_rent" type="number" min="0"></label>
+          <label>Bayar sewa sebelum hari ke-<input id="g_payDay" type="number" min="1" max="31" value="2"></label>
+          <label>Kaedah bayaran<input id="g_payMethod" value="TUNAI KE AKAUN"></label>
+          <label>Bank owner<input id="g_bankName" placeholder="HONG LEONG BANK"></label>
+          <label>No. akaun bank<input id="g_bankAcc" inputmode="numeric"></label>
+          <label>Nama pemegang akaun<input id="g_bankHolder" placeholder="Sama dengan owner"></label>
+        </div>
+        <p class="small muted" id="agEnd" style="margin:0"></p>
+      </fieldset>
+      <fieldset><legend>Deposit (kira automatik)</legend>
+        <div class="grid2">
+          <label>Bulan deposit<input id="g_secMonths" type="number" min="0" step="0.5" value="2"></label>
+          <label>Bulan advance<input id="g_advMonths" type="number" min="0" step="0.5" value="1"></label>
+          <label>Deposit utiliti (RM)<input id="g_utility" type="number" min="0" placeholder="Auto: ½ bulan sewa"></label>
+          <label>Deposit Indah Water (RM)<input id="g_iw" type="number" min="0" value="0"></label>
+          <label>Had kerosakan ditanggung penyewa (RM)<input id="g_repair" type="number" min="0" value="200"></label>
+          <label>Yuran perjanjian ditanggung<select id="g_feeBy"><option>PENYEWA</option><option>TUAN RUMAH</option><option>KEDUA-DUA PIHAK</option></select></label>
+        </div>
+        <div class="box dep" id="agDep"></div>
+      </fieldset>
+      <fieldset><legend>Gambar IC (tidak disimpan, hanya untuk cetakan)</legend>
+        <div class="ics-in">
+          <label>Owner – depan<input type="file" accept="image/*" data-ic="icOwnerF"></label>
+          <label>Owner – belakang<input type="file" accept="image/*" data-ic="icOwnerB"></label>
+          <label>Penyewa – depan<input type="file" accept="image/*" data-ic="icTenantF"></label>
+          <label>Penyewa – belakang<input type="file" accept="image/*" data-ic="icTenantB"></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button class="pri" id="agPrintBtn">Cetak / Simpan PDF</button>
+        <button id="agSave">Simpan maklumat owner ke rumah ini</button>
+        <button id="agBook">Tandakan rumah: Booked</button>
+        <button id="agClear">Kosongkan borang</button>
+      </div>
+    </div>
+    <div class="pv" id="pv"><div id="agPrint"></div></div>
+  </div>
+</section>
+
+<!-- ===== TETAPAN ===== -->
+<section class="panel" id="p-set">
+  <div class="two">
+    <div>
+      <h2>Maklumat ejen (tetap dalam iklan)</h2>
+      <fieldset>
+        <div class="grid2">
+          <label>Nama ejen<input id="s_name"></label>
+          <label>Nama laman / agensi<input id="s_agency"></label>
+          <label>No. telefon (dipapar)<input id="s_phone"></label>
+          <label>No. WhatsApp (60…)<input id="s_whatsapp"></label>
+        </div>
+        <label>Ucapan pembuka<input id="s_greeting"></label>
+        <label>Sesuai untuk (satu baris satu)<textarea id="s_suitable" style="min-height:90px"></textarea></label>
+        <label>Kawasan servis<input id="s_areaServed"></label>
+      </fieldset>
+      <h2>Deposit lalai</h2>
+      <fieldset><div class="grid2">
+        <label>Bulan deposit keselamatan<input id="s_securityMonths" type="number" step="0.5" min="0"></label>
+        <label>Bulan advance<input id="s_advanceMonths" type="number" step="0.5" min="0"></label>
+        <label>Utiliti (x sewa)<input id="s_utilityRate" type="number" step="0.1" min="0"></label>
+        <label>Indah Water (RM)<input id="s_indahWater" type="number" min="0"></label>
+      </div></fieldset>
+      <button class="pri" id="sSave">Simpan tetapan</button>
+    </div>
+    <div>
+      <h2>Terbitkan ke laman web</h2>
+      <ol>
+        <li>Klik <b>Muat turun data.js</b>.</li>
+        <li>Gantikan fail <code>js/data.js</code> dalam folder laman web.</li>
+        <li>Upload semula folder ke hosting (cth. Netlify: seret folder ke <i>Deploys</i>).</li>
+      </ol>
+      <p class="small muted">Maklumat peribadi owner (IC, bank, alamat penuh) <b>tidak</b> dimasukkan dalam data.js.</p>
+      <div class="row"><button class="sun" id="exp">Muat turun data.js</button><button id="expCopy">Salin data.js</button></div>
+      <h2 style="margin-top:26px">Backup</h2>
+      <div class="row"><button id="bak">Muat turun backup penuh (.json)</button><label class="btn" style="display:inline-flex">Pulihkan backup<input type="file" id="imp" accept=".json,.js" class="hide"></label></div>
+      <p class="small muted">Backup penuh termasuk maklumat owner. Simpan di tempat selamat.</p>
+      <h2 style="margin-top:26px">Keselamatan</h2>
+      <label>PIN admin baharu<input id="newPin" type="password" inputmode="numeric" autocomplete="new-password"></label>
+      <div class="row" style="margin-top:8px"><button id="setPin">Tukar PIN</button><button id="reset">Buang draf (guna data.js asal)</button><button id="logout">Log keluar</button></div>
+    </div>
+  </div>
+</section>
+</div></main>
+
+<!-- dialog edit rumah -->
+<dialog id="eDlg"><div class="dlg-h"><h2 id="eTitle">Rumah</h2><button id="eSave" class="pri">Simpan</button><button id="eClose">Batal</button></div>
+<div class="dlg-b">
+  <fieldset><legend>Maklumat awam</legend>
+    <label>Tajuk<input id="e_title"></label>
+    <div class="grid2">
+      <label>Jenis<select id="e_type"><option>Apartment</option><option>Shop Apartment</option><option>Condominium</option><option>Flat</option><option>Teres / Landed</option><option>Semi-D</option><option>Banglo</option><option>Townhouse</option><option>Bilik</option></select></label>
+      <label>Status<select id="e_status"><option>Available</option><option>Booked</option><option>Rented</option></select></label>
+      <label>Taman / kawasan<input id="e_area"></label>
+      <label>Bandar<input id="e_city"></label>
+      <label>Negeri<input id="e_state" value="Selangor"></label>
+      <label>Sewa (RM)<input id="e_rent" type="number" min="0"></label>
+      <label>Keluasan (sqft)<input id="e_sqft" type="number" min="0"></label>
+      <label>Bilik tidur<input id="e_beds" type="number" min="0"></label>
+      <label>Bilik air<input id="e_baths" type="number" min="0"></label>
+      <label>Perabot<select id="e_furnish"><option>Not Furnished</option><option>Partially Furnished</option><option>Fully Furnished</option></select></label>
+      <label>Boleh masuk<input id="e_availableFrom" type="date"></label>
+    </div>
+    <label>Penerangan<textarea id="e_description" style="min-height:80px"></textarea></label>
+    <label>Ciri-ciri (satu baris satu)<textarea id="e_features" style="min-height:70px"></textarea></label>
+  </fieldset>
+  <fieldset><legend>Gambar</legend>
+    <div class="photos" id="ePhotos"></div>
+    <label class="btn sun" style="display:inline-flex;width:max-content">+ Tambah gambar<input type="file" id="ePhotoIn" accept="image/*" multiple class="hide"></label>
+    <p class="small muted" style="margin:0">Gambar dikecilkan automatik (maks. 1280px) supaya laman laju. Gambar pertama jadi gambar utama.</p>
+  </fieldset>
+  <fieldset><legend>Lokasi &amp; kemudahan berdekatan</legend>
+    <div class="grid2"><label>Latitud<input id="e_lat" type="number" step="any"></label><label>Longitud<input id="e_lng" type="number" step="any"></label></div>
+    <div class="row"><button id="eGeo">Cari koordinat dari alamat</button><button id="eNear" class="sun">Cari LRT / sekolah / mall / lebuhraya automatik</button><span class="small muted" id="eNearMsg"></span></div>
+    <p class="small muted" style="margin:0">Tip: dalam Google Maps, tekan lama pada rumah dan salin nombor koordinat (cth. 3.1292, 101.7615).</p>
+    <div id="eNb"></div><button id="eNbAdd">+ Tambah kemudahan</button>
+  </fieldset>
+  <fieldset><legend>Maklumat owner (peribadi – TIDAK diterbitkan)</legend>
+    <div class="grid2">
+      <label>Nama owner<input id="o_ownerName"></label><label>No. IC owner<input id="o_ownerIC"></label>
+      <label>Bank<input id="o_bankName"></label><label>No. akaun<input id="o_bankAcc"></label>
+      <label>Nama pemegang akaun<input id="o_bankHolder"></label><label>Hari bayar sewa<input id="o_payDay" type="number" min="1" max="31"></label>
+    </div>
+    <label>Alamat penuh rumah<textarea id="o_address" style="min-height:64px"></textarea></label>
+  </fieldset>
+  <label class="chk"><input type="checkbox" id="e_sample"> Tanda sebagai contoh</label>
+</div></dialog>
+
+<dialog id="dueDlg"><div class="dlg-h"><h2>Masa untuk posting!</h2><button id="dueClose">Tutup</button></div><div class="dlg-b" id="dueBody"></div></dialog>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/agreement.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
