@@ -21,6 +21,48 @@ window.SITE_DATA = {
  },
  "listings": [
   {
+   "id": "sri-ros-kajang-850",
+   "sample": false,
+   "title": "Apartment Sri Ros",
+   "type": "Apartment",
+   "area": "Taman Sepakat Indah",
+   "city": "Kajang",
+   "state": "Selangor",
+   "lat": 2.978693,
+   "lng": 101.783293,
+   "rent": 850,
+   "sqft": 850,
+   "beds": 3,
+   "baths": 2,
+   "furnish": "Partially Furnished",
+   "availableFrom": "",
+   "status": "Available",
+   "description": "Unit apartment di Apartment Sri Ros, Taman Sepakat Indah, Kajang. Baru dicat, dapur panjang dengan kabinet, dapur gas dan mesin basuh. Boleh masuk segera.",
+   "features": [
+    "Dapur gas & sinki",
+    "Mesin basuh",
+    "Grill pintu & tingkap",
+    "Baru dicat",
+    "Boleh masuk segera"
+   ],
+   "nearby": [
+    {
+     "cat": "mrt",
+     "name": "MRT / KTM Kajang",
+     "km": 0.9,
+     "lat": 2.98306,
+     "lng": 101.79028
+    }
+   ],
+   "photos": [
+    "images/sri-ros-1-dapur.jpg",
+    "images/sri-ros-2-koridor.jpg",
+    "images/sri-ros-3-pintu.jpg",
+    "images/sri-ros-4-grill.jpg",
+    "images/sri-ros-5-bilik-air.jpg"
+   ]
+  },
+  {
    "id": "bukit-pandan-700",
    "sample": false,
    "title": "Shop Apartment Taman Bukit Pandan",
