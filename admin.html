@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Panel ejen rumah sewa</title>
-<meta name="claude:search" content="Panel ejen hartanah untuk mengurus senarai rumah sewa, menjana ayat iklan Facebook dengan variasi dan hashtag, menjadualkan posting Marketplace antara 5.30 hingga 6.30 petang, dan menjana perjanjian penyewaan rumah A4 dengan deposit dikira automatik. Antara muka tab cerah kelabu hangat dan emas.">
+<title>Panel ejen Nik Hilmi</title>
+<meta name="claude:search" content="Panel ejen hartanah untuk mengurus senarai rumah sewa, menjana ayat iklan Facebook dengan variasi dan hashtag, menjadualkan posting Marketplace antara 5.30 hingga 6.30 petang, dan menjana perjanjian penyewaan rumah A4 dengan deposit dikira automatik. Antara muka tab hitam dan emas metalik.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="images/favicon.png">
 <style>
 .tabs{display:flex;gap:4px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs .wrap{display:flex;gap:4px;padding-block:8px}
@@ -19,7 +20,7 @@
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 .out{font:15px/1.5 ui-sans-serif,system-ui,sans-serif;min-height:520px;white-space:pre-wrap}
 fieldset{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin:0 0 14px;display:grid;gap:12px}
-legend{font:600 17px/1 "Playfair Display",Georgia,serif;color:var(--gold2);padding:0 8px}
+legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
 .lrow{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .lrow .th{width:72px;height:52px;border-radius:10px;overflow:hidden;background:var(--soft)}
 .lrow .th img,.lrow .th svg{width:100%;height:100%;object-fit:cover}
@@ -35,9 +36,9 @@ legend{font:600 17px/1 "Playfair Display",Georgia,serif;color:var(--gold2);paddi
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;margin-bottom:10px}
 .q.done{opacity:.55}
 .q pre{white-space:pre-wrap;font:14px/1.45 inherit;font-family:inherit;margin:6px 0 0;max-height:120px;overflow:auto;background:var(--soft);padding:8px;border-radius:8px}
-.pv{background:#d9d4cb;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;max-height:calc(100vh - 160px);position:sticky;top:76px}
+.pv{background:#1f1d1a;border:1px solid var(--line);border-radius:14px;padding:14px;overflow:auto;max-height:calc(100vh - 160px);position:sticky;top:76px}
 #agPrint{transform-origin:top left}
-.gate{position:fixed;inset:0;background:radial-gradient(120% 120% at 80% 0%,#f8f1e2,#e6e3dd 65%);z-index:200;display:grid;place-items:center;padding:16px}
+.gate{position:fixed;inset:0;background:radial-gradient(90% 90% at 50% 30%,#1c1b19,#0b0b0b 70%);z-index:200;display:grid;place-items:center;padding:16px}
 .gate form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(380px,100%);display:grid;gap:12px}
 .ics-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
 .ics-in label{border:1.5px dashed var(--line);border-radius:10px;padding:10px}
@@ -46,10 +47,10 @@ legend{font:600 17px/1 "Playfair Display",Georgia,serif;color:var(--gold2);paddi
 <style id="agCss"></style>
 </head>
 <body>
-<div class="gate" id="gate"><form id="gateForm"><h2 style="margin:0">Panel ejen</h2><p class="muted small" id="gateMsg" style="margin:0">Masukkan PIN admin.</p><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN"><button class="pri" type="submit">Masuk</button><a href="index.html" class="small">← Kembali ke laman awam</a></form></div>
+<div class="gate" id="gate"><form id="gateForm"><img src="images/logo-mark.png" alt="Nik Hilmi Properties" style="height:72px;width:auto;margin:0 auto 4px"><h2 style="margin:0;text-align:center">Panel ejen</h2><p class="muted small" id="gateMsg" style="margin:0">Masukkan PIN admin.</p><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN"><button class="pri" type="submit">Masuk</button><a href="index.html" class="small">← Kembali ke laman awam</a></form></div>
 
 <header class="top"><div class="wrap">
-  <a class="brand" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x=".5" y=".5" width="39" height="39" rx="10" fill="none" stroke="#d4b06a"/><path d="M9 21L20 11l11 10M12 19v11h16V19" fill="none" stroke="#d4b06a" stroke-width="1.8" stroke-linejoin="round"/><rect x="17.5" y="23" width="5" height="7" fill="#d4b06a"/></svg>Panel ejen</a>
+  <a class="brand" href="index.html"><img src="images/logo-mark.png" alt="" width="34" height="42"><span><b>NIK HILMI</b><small>PANEL EJEN</small></span></a>
   <nav><a href="index.html" target="_blank" rel="noopener">Lihat laman awam ↗</a></nav>
 </div></header>
 <div class="tabs" role="tablist"><div class="wrap" id="tabs">

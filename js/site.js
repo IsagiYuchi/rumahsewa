@@ -188,7 +188,6 @@ addEventListener('claude:export', e => e.detail.setRows('#list', L.map(l => ({ R
 loadSite().then(s => {
   SITE = s; L = s.listings || []; const A = s.agent || {};
   if (s._draft) $('draftbar').classList.remove('hide');
-  $('agency').textContent = A.agency || 'Rumah Sewa';
   const wa = waLink(A.whatsapp, `Salam ${A.name || ''}, saya sedang mencari rumah sewa.`);
   ['heroWa', 'ctaWa', 'fab'].forEach(id => $(id).href = wa);
   ['topCall', 'ctaCall', 'bigPhone'].forEach(id => $(id).href = telHref(A.phone));

@@ -50,16 +50,16 @@ window.RS = (() => {
   function houseArt(l) {
     const t = (l.type || '').toLowerCase();
     const hue = [...(l.id || 'x')].reduce((a, c) => a + c.charCodeAt(0), 0) % 4;
-    const wall = ['#fbf8f2', '#f3efe7', '#f7f2ea', '#eef0ee'][hue];
-    const roof = ['#b78a45', '#8c6d4f', '#a5774a', '#6f7a80'][hue];
+    const wall = ['#24221f', '#1f1e1c', '#282521', '#21201e'][hue];
+    const roof = ['#b3821f', '#8f6a26', '#a8781c', '#7a6230'][hue];
     let body;
     if (/apart|condo|flat|shop/.test(t)) {
-      const wins = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) wins.push(`<rect x="${118 + c * 42}" y="${44 + r * 34}" width="26" height="20" rx="2" fill="${(r + c + hue) % 3 ? '#bcd3df' : '#e6c98a'}"/>`);
+      const wins = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) wins.push(`<rect x="${118 + c * 42}" y="${44 + r * 34}" width="26" height="20" rx="2" fill="${(r + c + hue) % 3 ? '#34312c' : '#e0bb5a'}"/>`);
       body = `<rect x="100" y="26" width="200" height="174" fill="${wall}"/><rect x="100" y="26" width="200" height="12" fill="${roof}"/><rect x="290" y="26" width="10" height="174" fill="#000" opacity=".06"/>${wins.join('')}${/shop/.test(t) ? `<rect x="100" y="176" width="200" height="24" fill="${roof}"/><rect x="112" y="182" width="176" height="18" fill="#e6c98a" opacity=".85"/>` : ''}`;
     } else {
-      body = `<path d="M70 110L170 40 270 110z" fill="${roof}"/><path d="M170 40l100 70h60l-90-70z" fill="${roof}" opacity=".8"/><rect x="86" y="108" width="168" height="92" fill="${wall}"/><rect x="254" y="108" width="70" height="92" fill="${wall}" opacity=".9"/><rect x="254" y="108" width="70" height="92" fill="#000" opacity=".06"/><rect x="152" y="140" width="34" height="60" fill="#6b5232"/><rect x="104" y="128" width="34" height="28" fill="#bcd3df"/><rect x="202" y="128" width="34" height="28" fill="#bcd3df"/><rect x="270" y="150" width="38" height="50" fill="#ddd6c9"/>`;
+      body = `<path d="M70 110L170 40 270 110z" fill="${roof}"/><path d="M170 40l100 70h60l-90-70z" fill="${roof}" opacity=".8"/><rect x="86" y="108" width="168" height="92" fill="${wall}"/><rect x="254" y="108" width="70" height="92" fill="${wall}" opacity=".9"/><rect x="254" y="108" width="70" height="92" fill="#000" opacity=".06"/><rect x="152" y="140" width="34" height="60" fill="#0e0d0c"/><rect x="104" y="128" width="34" height="28" fill="#e0bb5a"/><rect x="202" y="128" width="34" height="28" fill="#34312c"/><rect x="270" y="150" width="38" height="50" fill="#171614"/>`;
     }
-    return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi ${esc(l.type)}"><defs><linearGradient id="sky${esc(l.id)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef0"/><stop offset="1" stop-color="#f7efe0"/></linearGradient></defs><rect width="400" height="220" fill="url(#sky${esc(l.id)})"/><circle cx="345" cy="46" r="20" fill="#e6c98a"/><rect y="196" width="400" height="24" fill="#d9d4cb"/>${body}<ellipse cx="60" cy="182" rx="24" ry="20" fill="#9bb39a"/><rect x="57" y="186" width="6" height="12" fill="#8c6d4f"/></svg>`;
+    return `<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi ${esc(l.type)}"><defs><linearGradient id="sky${esc(l.id)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090909"/><stop offset="1" stop-color="#1d1b18"/></linearGradient></defs><rect width="400" height="220" fill="url(#sky${esc(l.id)})"/><circle cx="345" cy="46" r="15" fill="#e0bb5a"/><circle cx="351" cy="41" r="13" fill="#0b0b0b"/><rect y="196" width="400" height="24" fill="#0f0e0d"/>${body}<ellipse cx="60" cy="182" rx="24" ry="20" fill="#1c1f1a"/><rect x="57" y="186" width="6" height="12" fill="#0e0d0c"/></svg>`;
   }
   const cover = l => (l.photos && l.photos[0]) ? `<img src="${esc(l.photos[0])}" alt="${esc(l.title)}" loading="lazy">` : houseArt(l);
 
