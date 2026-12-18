@@ -1,4 +1,4 @@
-/* Dijana oleh Panel Ejen pada 19/12/2026, 12:24:27 PG. */
+/* Dijana oleh Panel Ejen pada 19/12/2026, 12:28:01 PG. */
 window.SITE_DATA = {
  "agent": {
   "name": "NIK",
@@ -20,6 +20,35 @@ window.SITE_DATA = {
   "indahWater": 0
  },
  "listings": [
+  {
+   "id": "padu-300",
+   "title": "Batok",
+   "type": "Banglo",
+   "status": "Booked",
+   "area": "Padu",
+   "city": "A",
+   "state": "Selangor",
+   "rent": 300,
+   "sqft": 10,
+   "beds": 5,
+   "baths": 7,
+   "furnish": "Fully Furnished",
+   "availableFrom": "2026-12-31",
+   "description": "Peti",
+   "lat": 3.02146,
+   "lng": 101.53176,
+   "features": [
+    "Guarded"
+   ],
+   "photos": [
+    "images/padu-300-9c66ddb191.jpg",
+    "images/padu-300-9617f86ec5.jpg",
+    "images/padu-300-8e2a8d2fbb.jpg",
+    "images/padu-300-fa50ae2e74.jpg"
+   ],
+   "nearby": [],
+   "sample": false
+  },
   {
    "id": "sri-ros-kajang-850",
    "sample": false,
