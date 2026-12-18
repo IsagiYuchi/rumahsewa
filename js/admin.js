@@ -3,7 +3,7 @@ const { esc, rm, deposit, dateMY, monthName, endDate, tempohText, isoD, parseD, 
 const $ = id => document.getElementById(id);
 let S, PRIV = {}, QUEUE = [], editing = null, ePhotos = [], eNb = [];
 const toast = t => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
-const saveS = () => IDB.set('site', S).catch(() => toast('Gagal simpan – storan pelayar penuh?'));
+const saveS = () => { setTimeout(() => window.updPub && updPub()); return IDB.set('site', S).catch(() => toast('Gagal simpan – storan pelayar penuh?')); };
 const saveP = () => IDB.set('private', PRIV);
 const saveQ = () => IDB.set('queue', QUEUE);
 const copy = async t => { try { await navigator.clipboard.writeText(t); toast('Disalin'); } catch (e) { toast('Tidak dapat salin – pilih teks dan salin manual'); } };
@@ -288,8 +288,100 @@ $('imp').addEventListener('change', async e => {
   e.target.value = '';
 });
 $('setPin').onclick = async () => { const p = $('newPin').value; if (p.length < 4) { toast('PIN mesti 4 digit ke atas'); return; } localStorage.setItem('rs-pin', await hash(p)); $('newPin').value = ''; toast('PIN ditukar'); };
-$('reset').onclick = async () => { if (!confirm('Buang semua perubahan draf dan guna data.js asal?')) return; await IDB.del('site'); S = JSON.parse(JSON.stringify(window.SITE_DATA)); renderList(); fillSet(); toast('Draf dibuang'); };
+$('reset').onclick = async () => { if (!confirm('Buang semua perubahan yang belum diterbitkan dan ambil data terkini dari laman?')) return; await pullLive(true); };
 $('logout').onclick = () => { sessionStorage.removeItem('rs-in'); localStorage.removeItem('rs-admin'); location.reload(); };
+
+/* ---------------- Terbit terus ke GitHub ---------------- */
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const ghCfg = () => { const d = location.hostname.endsWith('.github.io') ? { owner: location.hostname.split('.')[0], repo: location.pathname.split('/')[1] || '' } : {}; return Object.assign({ owner: d.owner || '', repo: d.repo || 'rumahsewa', branch: 'main', token: '' }, LS('rs-gh') || {}); };
+const pubJson = () => JSON.stringify({ agent: S.agent, deposit: S.deposit, listings: S.listings }, null, 1);
+const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + str.length; };
+const b64 = str => { const u = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(bin); };
+const sha8 = async str => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)))].slice(0, 5).map(x => x.toString(16).padStart(2, '0')).join('');
+async function gh(path, opt = {}) {
+  const c = ghCfg(); if (!c.token || !c.owner || !c.repo) throw new Error('GitHub belum disambung. Buka Tetapan & terbit → Sambung GitHub.');
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${path}`, Object.assign({}, opt, { cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {}) }));
+  if (r.status === 401) throw new Error('Token GitHub tidak sah atau telah tamat tempoh. Buat token baharu.');
+  return r;
+}
+const remoteSha = async () => { const c = ghCfg(); const r = await gh(`contents/js/data.js?ref=${encodeURIComponent(c.branch)}`); if (r.status === 404) return null; if (!r.ok) throw new Error('Gagal baca data dari GitHub (' + r.status + ').'); return (await r.json()).sha; };
+const parseData = t => JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+function updPub() {
+  const c = ghCfg(), st = LS('rs-pub') || {}, dirty = !st.hash || st.hash !== fnv(pubJson());
+  const [cls, txt] = !c.token ? ['off', 'GitHub belum disambung pada peranti ini – sambung di Tetapan & terbit untuk terbit dengan satu butang.'] : dirty ? ['warn', 'Ada perubahan belum diterbitkan.'] : ['ok', 'Semua perubahan sudah diterbitkan.'];
+  ['pubStatus', 'pubStatus2'].forEach(id => { const e = $(id); if (e) { e.className = 'pubst small ' + cls; e.textContent = txt; } });
+  return dirty;
+}
+window.updPub = updPub;
+let busy = false;
+async function publish() {
+  if (busy) return; const c = ghCfg();
+  if (!c.token) { showTab('set'); $('ghBox').open = true; toast('Sambung GitHub dahulu (sekali sahaja)'); return; }
+  busy = true; const msg = t => { $('pubMsg').textContent = t; toast(t); };
+  ['pubNow', 'pubNow2'].forEach(id => $(id).disabled = true);
+  try {
+    msg('Menyemak laman…');
+    const st = LS('rs-pub') || {}, sha = await remoteSha();
+    if (sha && st.sha !== sha && !confirm(st.sha ? 'Laman telah dikemas kini dari peranti lain sejak anda terbit kali terakhir. Terbitkan juga dan GANTIKAN perubahan itu?\n\nPilih Cancel, kemudian "Ambil data terkini dari laman" untuk dapatkan perubahan itu dahulu.' : 'Ini kali pertama terbit dari peranti ini. Data di peranti ini akan MENGGANTIKAN data di laman.\n\nJika anda belum "Ambil data terkini dari laman", pilih Cancel dahulu.')) { msg('Dibatalkan.'); return; }
+    const up = LS('rs-imgs') || {}, out = JSON.parse(JSON.stringify({ agent: S.agent, deposit: S.deposit, listings: S.listings }));
+    let n = 0;
+    for (const l of out.listings) for (let i = 0; i < (l.photos || []).length; i++) {
+      const p = l.photos[i]; if (!/^data:image\//.test(p)) continue;
+      const data = p.slice(p.indexOf(',') + 1), key = await sha8(data);
+      if (!up[key]) {
+        msg(`Memuat naik gambar ${++n}…`);
+        const path = `images/${l.id}-${key}.${/^data:image\/png/.test(p) ? 'png' : 'jpg'}`;
+        const r = await gh(`contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Tambah gambar ${l.title}`, content: data, branch: c.branch }) });
+        if (!r.ok && r.status !== 422) throw new Error('Gagal muat naik gambar (' + r.status + ').');
+        up[key] = path; LS('rs-imgs', up);
+      }
+      l.photos[i] = up[key];
+    }
+    msg('Menerbitkan senarai…');
+    const js = `/* Dijana oleh Panel Ejen pada ${new Date().toLocaleString('ms-MY')}. */\nwindow.SITE_DATA = ${JSON.stringify(out, null, 1)};\n`;
+    const body = { message: 'Kemas kini senarai rumah (Panel Ejen)', content: b64(js), branch: c.branch }; if (sha) body.sha = sha;
+    const r = await gh('contents/js/data.js', { method: 'PUT', body: JSON.stringify(body) });
+    if (r.status === 409 || r.status === 422) throw new Error('Laman baru sahaja dikemas kini dari tempat lain. Cuba tekan Terbitkan sekali lagi.');
+    if (r.status === 403 || r.status === 404) throw new Error('Token tiada kebenaran menulis. Pastikan Contents = Read and write untuk repo ini.');
+    if (!r.ok) throw new Error('Gagal terbit (' + r.status + ').');
+    LS('rs-pub', { sha: (await r.json()).content.sha, hash: fnv(pubJson()), at: Date.now() });
+    renderList(); msg('Diterbitkan! Laman web akan dikemas kini dalam 1–2 minit.');
+  } catch (e) { msg(e.message || 'Gagal terbit. Semak sambungan internet.'); }
+  finally { busy = false; ['pubNow', 'pubNow2'].forEach(id => $(id).disabled = false); updPub(); }
+}
+async function pullLive(loud) {
+  try {
+    let text, sha = null;
+    if (ghCfg().token) { const c = ghCfg(); const r = await gh(`contents/js/data.js?ref=${encodeURIComponent(c.branch)}`, { headers: { Accept: 'application/vnd.github.raw+json' } }); if (!r.ok) throw new Error('Gagal ambil data dari GitHub (' + r.status + ').'); text = await r.text(); sha = await remoteSha(); }
+    else { const r = await fetch('js/data.js?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw new Error('Gagal ambil data dari laman.'); text = await r.text(); }
+    const o = parseData(text); if (!o.listings) throw new Error('Data laman tidak sah.');
+    S = { agent: o.agent || {}, deposit: o.deposit || {}, listings: o.listings };
+    await IDB.set('site', S); LS('rs-pub', { sha, hash: fnv(pubJson()), at: Date.now() });
+    renderList(); fillSet(); updPub(); if (loud) toast('Data terkini dimuatkan dari laman');
+    return true;
+  } catch (e) { if (loud) toast(e.message); return false; }
+}
+['pubNow', 'pubNow2'].forEach(id => $(id).onclick = publish);
+$('pubPull').onclick = async () => { if (updPub() && LS('rs-pub') && !confirm('Ada perubahan di peranti ini yang belum diterbitkan. Buang perubahan itu dan ambil data terkini?')) return; await pullLive(true); };
+function fillGh() { const c = ghCfg(); ['owner', 'repo', 'branch'].forEach(f => $('gh_' + f).value = c[f]); $('gh_token').value = c.token ? '••••••••' + c.token.slice(-4) : ''; }
+$('ghSave').onclick = async () => {
+  const old = ghCfg(), tok = $('gh_token').value.trim();
+  const c = { owner: $('gh_owner').value.trim(), repo: $('gh_repo').value.trim(), branch: $('gh_branch').value.trim() || 'main', token: tok.startsWith('••') ? old.token : tok };
+  if (!c.owner || !c.repo || !c.token) { $('ghMsg').textContent = 'Isi pemilik repo, nama repo dan token.'; return; }
+  LS('rs-gh', c); $('ghMsg').textContent = 'Menguji…';
+  try { const r = await gh(''); if (!r.ok) throw new Error(r.status === 404 ? 'Repo tidak dijumpai, atau token tidak diberi akses kepada repo ini.' : 'Ralat ' + r.status); const j = await r.json();
+    if (!(j.permissions && j.permissions.push)) throw new Error('Token boleh baca tetapi tidak boleh tulis. Tetapkan Contents = Read and write.');
+    $('ghMsg').textContent = '✓ Bersambung ke ' + j.full_name + '. Anda boleh tekan Terbitkan sekarang.'; fillGh(); updPub();
+  } catch (e) { $('ghMsg').textContent = '✗ ' + e.message; }
+};
+$('ghDel').onclick = () => { const c = ghCfg(); c.token = ''; LS('rs-gh', c); fillGh(); updPub(); $('ghMsg').textContent = 'Token dipadam dari peranti ini.'; };
+async function autoSync() {
+  if (!ghCfg().token) return;
+  try { const st = LS('rs-pub') || {}, sha = await remoteSha(); if (!sha || sha === st.sha) return;
+    if (st.hash && !updPub()) { if (await pullLive(false)) toast('Data terkini dari laman dimuatkan'); }
+    else ['pubStatus', 'pubStatus2'].forEach(id => { const e = $(id); e.className = 'pubst small warn'; e.textContent = 'Laman ada versi lebih baharu dari peranti lain. Tekan "Ambil data terkini dari laman" sebelum mengedit.'; });
+  } catch (e) {}
+}
 
 /* ---------------- Mula ---------------- */
 (async () => {
@@ -297,7 +389,7 @@ $('logout').onclick = () => { sessionStorage.removeItem('rs-in'); localStorage.r
   S.agent ||= {}; S.listings ||= [];
   PRIV = (await IDB.get('private')) || {}; QUEUE = (await IDB.get('queue')) || [];
   const dr = await IDB.get('agDraft'); if (dr) AG.forEach(f => { if (dr[f] != null && dr[f] !== '') $('g_' + f).value = dr[f]; });
-  renderList(); fillSet();
+  renderList(); fillSet(); fillGh(); updPub(); autoSync();
   const first = S.listings.find(l => l.status === 'Available') || S.listings[0]; if (first) { $('adL').value = first.id; fillAd(first.id); }
   const t = location.hash.slice(1); if (['rumah', 'iklan', 'fb', 'agree', 'set'].includes(t)) showTab(t);
 })();

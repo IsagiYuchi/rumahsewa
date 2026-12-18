@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel ejen Nik Hilmi</title>
-<meta name="claude:search" content="Panel ejen hartanah untuk mengurus senarai rumah sewa, menjana ayat iklan Facebook dengan variasi dan hashtag, menjadualkan posting Marketplace antara 5.30 hingga 6.30 petang, dan menjana perjanjian penyewaan rumah A4 dengan deposit dikira automatik. Antara muka tab hitam dan emas metalik.">
+<meta name="claude:search" content="Panel ejen hartanah untuk mengurus senarai rumah sewa, menjana ayat iklan Facebook dengan variasi dan hashtag, menjadualkan posting Marketplace antara 5.30 hingga 6.30 petang, dan menjana perjanjian penyewaan rumah A4 dengan deposit dikira automatik, serta menerbitkan senarai terus ke GitHub dengan satu butang. Antara muka tab hitam dan emas metalik.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -43,6 +43,7 @@ legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
 .ics-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
 .ics-in label{border:1.5px dashed var(--line);border-radius:10px;padding:10px}
 .ics-in img{max-height:70px;margin-top:6px;border-radius:6px}
+.pubst{font-weight:600}.pubst.ok{color:var(--ok)}.pubst.warn{color:var(--bk)}.pubst.off{color:var(--mute)}
 </style>
 <style id="agCss"></style>
 </head>
@@ -65,8 +66,9 @@ legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
 
 <!-- ===== SENARAI RUMAH ===== -->
 <section class="panel on" id="p-rumah">
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Senarai rumah</h2><button class="sun" id="addL">+ Tambah rumah</button></div>
-  <p class="muted small">Tukar status terus di sini (Available / Booked / Rented). Perubahan disimpan di pelayar ini; untuk terbitkan ke laman web, pergi ke <b>Tetapan &amp; terbit</b>.</p>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Senarai rumah</h2><div class="row"><button id="addL">+ Tambah rumah</button><button class="sun" id="pubNow2">Terbitkan sekarang</button></div></div>
+  <p class="pubst small" id="pubStatus2"></p>
+  <p class="muted small">Tukar status terus di sini (Available / Booked / Rented). Perubahan disimpan di peranti ini dahulu – tekan <b>Terbitkan sekarang</b> untuk kemas kini laman web.</p>
   <div id="lList"></div>
 </section>
 
@@ -226,13 +228,32 @@ legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
     </div>
     <div>
       <h2>Terbitkan ke laman web</h2>
-      <ol>
-        <li>Klik <b>Muat turun data.js</b>.</li>
-        <li>Gantikan fail <code>js/data.js</code> dalam folder laman web.</li>
-        <li>Upload semula folder ke hosting (cth. Netlify: seret folder ke <i>Deploys</i>).</li>
-      </ol>
-      <p class="small muted">Maklumat peribadi owner (IC, bank, alamat penuh) <b>tidak</b> dimasukkan dalam data.js.</p>
-      <div class="row"><button class="sun" id="exp">Muat turun data.js</button><button id="expCopy">Salin data.js</button></div>
+      <div class="box" style="display:grid;gap:10px">
+        <p class="pubst" id="pubStatus" style="margin:0"></p>
+        <div class="row"><button class="sun" id="pubNow">Terbitkan sekarang</button><button id="pubPull">Ambil data terkini dari laman</button></div>
+        <p class="small muted" id="pubMsg" style="margin:0">Maklumat peribadi owner (IC, bank, alamat penuh) <b>tidak</b> diterbitkan.</p>
+      </div>
+      <details id="ghBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Sambung GitHub (sekali sahaja bagi setiap peranti)</summary>
+        <ol class="small" style="padding-left:20px">
+          <li>Log masuk GitHub, buka <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+          <li><b>Token name:</b> Panel Ejen. <b>Expiration:</b> pilih 1 tahun (atau tempoh paling panjang).</li>
+          <li><b>Repository access:</b> <i>Only select repositories</i> → pilih <b>rumahsewa</b> sahaja.</li>
+          <li><b>Permissions → Repository permissions → Contents:</b> pilih <b>Read and write</b>.</li>
+          <li>Klik <b>Generate token</b>, salin token (bermula <code>github_pat_</code>) dan tampal di bawah.</li>
+        </ol>
+        <div class="grid2">
+          <label>Pemilik repo (username)<input id="gh_owner" autocomplete="off"></label>
+          <label>Nama repo<input id="gh_repo" autocomplete="off"></label>
+          <label>Branch<input id="gh_branch" autocomplete="off"></label>
+          <label>Token GitHub<input id="gh_token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+        </div>
+        <div class="row" style="margin-top:10px"><button class="pri" id="ghSave">Simpan &amp; uji sambungan</button><button id="ghDel">Padam token dari peranti ini</button></div>
+        <p class="small muted" id="ghMsg">Token disimpan hanya dalam pelayar peranti ini. Jangan kongsi token dengan sesiapa.</p>
+      </details>
+      <details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Cara manual (tanpa GitHub token)</summary>
+        <p class="small muted">Muat turun data.js, kemudian di GitHub buka folder <b>js</b> → Add file → Upload files.</p>
+        <div class="row"><button id="exp">Muat turun data.js</button><button id="expCopy">Salin data.js</button></div>
+      </details>
       <h2 style="margin-top:26px">Backup</h2>
       <div class="row"><button id="bak">Muat turun backup penuh (.json)</button><label class="btn" style="display:inline-flex">Pulihkan backup<input type="file" id="imp" accept=".json,.js" class="hide"></label></div>
       <p class="small muted">Backup penuh termasuk maklumat owner. Simpan di tempat selamat.</p>
