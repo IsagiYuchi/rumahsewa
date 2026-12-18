@@ -1,4 +1,4 @@
-/* Dijana oleh Panel Ejen pada 19/12/2026, 12:20:06 PG. */
+/* Dijana oleh Panel Ejen pada 19/12/2026, 12:24:27 PG. */
 window.SITE_DATA = {
  "agent": {
   "name": "NIK",
@@ -20,30 +20,6 @@ window.SITE_DATA = {
   "indahWater": 0
  },
  "listings": [
-  {
-   "id": "countryheight-0",
-   "title": "RUMAH TEST LUU",
-   "type": "Banglo",
-   "status": "Available",
-   "area": "COUNTRY HEIGHT",
-   "city": "",
-   "state": "Selangor",
-   "rent": 0,
-   "sqft": 10000,
-   "beds": 6,
-   "baths": 8,
-   "furnish": "Fully Furnished",
-   "availableFrom": "",
-   "description": "",
-   "lat": null,
-   "lng": null,
-   "features": [],
-   "photos": [
-    "images/countryheight-0-3ff95caf1c.jpg"
-   ],
-   "nearby": [],
-   "sample": false
-  },
   {
    "id": "sri-ros-kajang-850",
    "sample": false,
