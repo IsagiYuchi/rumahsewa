@@ -1,4 +1,4 @@
-/* Dijana oleh Panel Ejen pada 19/12/2026, 12:30:38 PG. */
+/* Dijana oleh Panel Ejen pada 19/12/2026, 12:55:50 PG. */
 window.SITE_DATA = {
  "agent": {
   "name": "NIK",
@@ -20,6 +20,35 @@ window.SITE_DATA = {
   "indahWater": 0
  },
  "listings": [
+  {
+   "id": "okay-300",
+   "title": "Okay",
+   "type": "Semi-D",
+   "status": "Available",
+   "area": "Okay",
+   "city": "",
+   "state": "Selangor",
+   "rent": 300,
+   "sqft": 500,
+   "beds": 4,
+   "baths": 3,
+   "furnish": "Not Furnished",
+   "availableFrom": "2027-01-01",
+   "description": "Rumah",
+   "lat": 20,
+   "lng": 43,
+   "features": [],
+   "photos": [
+    "images/okay-300-a144fbe915.jpg",
+    "images/okay-300-1c2fb8d653.jpg",
+    "images/okay-300-ff59a13e1a.jpg",
+    "images/okay-300-30eb063b22.jpg",
+    "images/okay-300-6d066e2b6c.jpg",
+    "images/okay-300-53652fdda0.jpg"
+   ],
+   "nearby": [],
+   "sample": false
+  },
   {
    "id": "sri-ros-kajang-850",
    "sample": false,
