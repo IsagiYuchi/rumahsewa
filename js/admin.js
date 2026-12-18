@@ -15,7 +15,7 @@ const hash = async s => { const b = await crypto.subtle.digest('SHA-256', new Te
 const pinSet = () => { try { return localStorage.getItem('rs-pin'); } catch (e) { return null; } };
 if (!pinSet()) $('gateMsg').textContent = 'Kali pertama: tetapkan PIN admin (sekurang-kurangnya 4 digit).';
 if (sessionStorage.getItem('rs-in') === '1') $('gate').remove();
-$('gateForm').addEventListener('submit', async e => {
+else $('gateForm').addEventListener('submit', async e => {
   e.preventDefault(); const p = $('pin').value; if (p.length < 4) { $('gateMsg').textContent = 'PIN mesti sekurang-kurangnya 4 digit.'; return; }
   const h = await hash(p);
   if (!pinSet()) localStorage.setItem('rs-pin', h); else if (pinSet() !== h) { $('gateMsg').textContent = 'PIN salah.'; return; }
@@ -300,7 +300,7 @@ const b64 = str => { const u = new TextEncoder().encode(str); let bin = ''; for 
 const sha8 = async str => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)))].slice(0, 5).map(x => x.toString(16).padStart(2, '0')).join('');
 async function gh(path, opt = {}) {
   const c = ghCfg(); if (!c.token || !c.owner || !c.repo) throw new Error('GitHub belum disambung. Buka Tetapan & terbit → Sambung GitHub.');
-  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/${path}`, Object.assign({}, opt, { cache: 'no-store', headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }, opt.headers || {}) }));
+  let r; try { r = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}${path ? '/' + path : ''}` + ((opt.method || 'GET') === 'GET' ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : ''), Object.assign({}, opt, { headers: Object.assign({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json' }, opt.headers || {}) })); } catch (e) { throw new Error('Tidak dapat hubungi GitHub (' + e.message + '). Semak internet, matikan ad-blocker / extension privasi untuk laman ini, kemudian cuba lagi.'); }
   if (r.status === 401) throw new Error('Token GitHub tidak sah atau telah tamat tempoh. Buat token baharu.');
   return r;
 }
