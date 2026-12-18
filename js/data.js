@@ -1,4 +1,4 @@
-/* Dijana oleh Panel Ejen pada 19/12/2026, 12:02:52 PG. */
+/* Dijana oleh Panel Ejen pada 19/12/2026, 12:08:46 PG. */
 window.SITE_DATA = {
  "agent": {
   "name": "NIK",
@@ -55,9 +55,7 @@ window.SITE_DATA = {
     }
    ],
    "photos": [
-    "images/sri-ros-1-dapur.jpg",
-    "images/sri-ros-2-koridor.jpg",
-    "images/sri-ros-3-pintu.jpg"
+    "images/sri-ros-1-dapur.jpg"
    ]
   },
   {
