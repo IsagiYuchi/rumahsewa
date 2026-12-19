@@ -197,3 +197,9 @@ footer a{color:var(--gold2)}
 .lbx-nav[hidden]{display:none}
 .lbx-bar{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:rgba(255,255,255,.85);pointer-events:none;text-shadow:0 1px 3px #000}
 .lbx-hint{font-size:12px;opacity:.7}
+
+/* pilihan bahasa */
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.lang button{border:0;min-height:32px;min-width:38px;padding:0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;background:transparent;color:var(--mute)}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--goldink)}
+@media(max-width:600px){.top .wrap{gap:8px}.lang button{min-width:32px;padding:0 7px;min-height:30px}#topCall .pn{display:none}}
