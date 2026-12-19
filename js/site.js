@@ -92,7 +92,7 @@ function open(id) {
   $('dTitle').textContent = l.title;
   $('dBody').innerHTML = `
     <div class="gal" id="gal" tabindex="0" aria-label="Galeri gambar">${photos.map(p => `<div>${p}</div>`).join('')}</div>
-    <div class="galnav"><button id="gPrev" aria-label="Sebelum">‹ Sebelum</button><span class="muted small" id="gPos">1 / ${photos.length}</span><button id="gNext" aria-label="Seterusnya">Seterusnya ›</button></div>
+    <div class="galnav"><button id="gPrev" aria-label="Sebelum">‹ Sebelum</button><span class="muted small" id="gPos">1 / ${photos.length}</span>${l.photos && l.photos.length ? '<span class="muted small galhint">Tekan gambar untuk besarkan</span>' : ''}<button id="gNext" aria-label="Seterusnya">Seterusnya ›</button></div>
     ${l.status === 'Rented' ? `<div class="box" style="margin-bottom:16px"><b>Rumah ini telah disewa.</b> Jangan risau – ada pilihan lain berdekatan. <button class="sun" id="seeNear" style="margin-top:8px">Lihat rumah berdekatan</button></div>` : ''}
     <div class="det">
       <div>
@@ -120,6 +120,7 @@ function open(id) {
   const go = k => { i = (k + n) % n; g.children[i].scrollIntoView({ block: 'nearest', inline: 'center' }); $('gPos').textContent = `${i + 1} / ${n}`; };
   $('gPrev').onclick = () => go(i - 1); $('gNext').onclick = () => go(i + 1);
   g.onkeydown = e => { if (e.key === 'ArrowLeft') go(i - 1); if (e.key === 'ArrowRight') go(i + 1); };
+  if (l.photos && l.photos.length) { g.classList.add('zoomable'); g.onclick = e => { if (e.target.closest('img')) openLbx(l.photos, i); }; }
   g.onscroll = () => { i = Math.round(g.scrollLeft / g.clientWidth); $('gPos').textContent = `${i + 1} / ${n}`; };
   if ($('seeNear')) $('seeNear').onclick = () => { ref = l; $('fSort').value = 'near'; $('fStatus').value = 'Available'; $('fArea').value = ''; close(); setView('list'); render(); $('senarai').scrollIntoView(); };
   if ($('apply')) $('apply').onclick = () => openApply(l);
@@ -127,6 +128,41 @@ function open(id) {
   if (!$('dlg').open) $('dlg').showModal();
   showPois(l);
   if (location.hash !== '#' + l.id) history.replaceState(null, '', '#' + l.id);
+}
+/* ---------- Paparan gambar penuh (zoom) ---------- */
+function openLbx(srcs, start) {
+  let d = $('lbx');
+  if (!d) {
+    d = document.createElement('dialog'); d.id = 'lbx'; d.setAttribute('aria-label', 'Gambar penuh');
+    d.innerHTML = `<div class="lbx-stage" id="lbxStage"><img id="lbxImg" alt="" draggable="false"></div>
+      <button class="lbx-x" id="lbxX" aria-label="Tutup">✕</button>
+      <button class="lbx-nav lbx-p" id="lbxP" aria-label="Sebelum">‹</button><button class="lbx-nav lbx-n" id="lbxN" aria-label="Seterusnya">›</button>
+      <div class="lbx-bar"><span id="lbxPos"></span><span class="lbx-hint">Cubit / ketik 2 kali untuk zoom</span></div>`;
+    document.body.append(d);
+  }
+  const st = $('lbxStage'), im = $('lbxImg'); let i = start || 0, z = 1, x = 0, y = 0;
+  const apply = (anim) => { im.style.transition = anim ? 'transform .2s' : 'none'; im.style.transform = `translate(${x}px,${y}px) scale(${z})`; st.classList.toggle('zoomed', z > 1); };
+  const clamp = () => { const r = st.getBoundingClientRect(), w = im.offsetWidth * z, h = im.offsetHeight * z, mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h - r.height) / 2); x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y)); };
+  const reset = () => { z = 1; x = 0; y = 0; apply(true); };
+  const show = k => { i = (k + srcs.length) % srcs.length; im.src = srcs[i]; z = 1; x = 0; y = 0; apply(false); $('lbxPos').textContent = srcs.length > 1 ? `${i + 1} / ${srcs.length}` : ''; $('lbxP').hidden = $('lbxN').hidden = srcs.length < 2; };
+  const zoomAt = (nz, cx, cy) => { const r = st.getBoundingClientRect(), ox = cx - r.left - r.width / 2, oy = cy - r.top - r.height / 2; nz = Math.min(5, Math.max(1, nz)); x = ox - (ox - x) * nz / z; y = oy - (oy - y) * nz / z; z = nz; if (z === 1) { x = 0; y = 0; } clamp(); };
+  const pts = new Map(); let pinch = null, drag = null, lastTap = 0, moved = false;
+  st.onpointerdown = e => { try { st.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = false;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z }; drag = null; }
+    else drag = { sx: e.clientX, sy: e.clientY, x, y }; };
+  st.onpointermove = e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; zoomAt(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); apply(false); moved = true; return; }
+    if (drag) { const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true;
+      if (z > 1) { x = drag.x + dx; y = drag.y + dy; clamp(); apply(false); } else { im.style.transition = 'none'; im.style.transform = `translateX(${dx}px)`; } } };
+  const up = e => { const wasPinch = !!pinch; pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (drag && !wasPinch && z === 1) { const dx = e.clientX - drag.sx; if (Math.abs(dx) > 60 && srcs.length > 1) show(i + (dx < 0 ? 1 : -1)); else apply(true); }
+    if (!moved && !wasPinch && e.type === 'pointerup') { const t = Date.now(); if (t - lastTap < 300) { if (z > 1) reset(); else { zoomAt(2.5, e.clientX, e.clientY); apply(true); } lastTap = 0; } else lastTap = t; }
+    if (!pts.size) drag = null; };
+  st.onpointerup = up; st.onpointercancel = up;
+  st.onwheel = e => { e.preventDefault(); zoomAt(z * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); apply(false); };
+  $('lbxX').onclick = () => d.close(); $('lbxP').onclick = () => show(i - 1); $('lbxN').onclick = () => show(i + 1);
+  d.onkeydown = e => { if (e.key === 'ArrowLeft') show(i - 1); if (e.key === 'ArrowRight') show(i + 1); };
+  show(i); if (!d.open) d.showModal();
 }
 const close = () => { if ($('dlg').open) $('dlg').close(); };
 $('dlg').addEventListener('close', () => { if (L.some(l => '#' + l.id === location.hash)) history.replaceState(null, '', location.pathname + location.search); });
