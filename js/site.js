@@ -1,6 +1,7 @@
 {
 const { esc, rm, deposit, dateMY, CATS, icon, nearestOf, km, telHref, waLink, cover, houseArt, loadSite } = RS;
 const $ = id => document.getElementById(id);
+const areaName = v => { const [st, c] = String(v).split('|'); return st === '*' ? (c === RS.KL ? 'Kuala Lumpur' : c) : c + (st === RS.KL ? ', Kuala Lumpur' : ', ' + st); };
 const ORDER = { Available: 0, Booked: 1, Rented: 2 };
 let SITE, L = [], cmp = new Set(), ref = null, map, markers = {};
 
@@ -8,7 +9,7 @@ const toast = t => { const d = document.createElement('div'); d.className = 'toa
 
 function filtered() {
   const q = $('q').value.trim().toLowerCase(), area = $('fArea').value, st = $('fStatus').value, max = +$('fMax').value || 0, beds = +$('fBeds').value || 0, nearRail = $('fNear').checked;
-  let r = L.filter(l => (!q || [l.title, l.area, l.city, l.state, l.type].join(' ').toLowerCase().includes(q)) && (!area || l.city === area) && (!st || l.status === st) && (!max || l.rent <= max) && (!beds || l.beds >= beds) && (!nearRail || ((nearestOf(l, 'Rel') || {}).km ?? 99) <= 2));
+  let r = L.filter(l => (!q || [l.title, l.area, l.city, l.state, l.type].join(' ').toLowerCase().includes(q)) && RS.areaMatch(l, area) && (!st || l.status === st) && (!max || l.rent <= max) && (!beds || l.beds >= beds) && (!nearRail || ((nearestOf(l, 'Rel') || {}).km ?? 99) <= 2));
   const s = $('fSort').value;
   const dist = l => ref ? km(ref.lat, ref.lng, l.lat, l.lng) : 0;
   r.sort((a, b) => s === 'low' ? a.rent - b.rent : s === 'high' ? b.rent - a.rent : s === 'psf' ? a.rent / (a.sqft || 1e9) - b.rent / (b.sqft || 1e9) : s === 'near' && ref ? dist(a) - dist(b) : (ORDER[a.status] - ORDER[b.status]) || a.rent - b.rent);
@@ -32,12 +33,14 @@ function card(l) {
 }
 
 function render() {
+  const area = $('fArea').value;
   const r = filtered();
-  $('list').innerHTML = r.length ? r.map(card).join('') : `<div class="empty">Tiada rumah yang sepadan. Cuba kawasan lain atau <a href="${esc(waLink(SITE.agent.whatsapp, 'Salam, saya sedang cari rumah sewa di kawasan …'))}" target="_blank" rel="noopener">WhatsApp ejen</a> – mungkin ada unit yang belum disenaraikan.</div>`;
+  $('list').innerHTML = r.length ? r.map(card).join('') : `<div class="empty">${area ? `Belum ada rumah disenaraikan di <b>${esc(areaName(area))}</b> buat masa ini.` : 'Tiada rumah yang sepadan.'} Cuba kawasan lain atau <a href="${esc(waLink(SITE.agent.whatsapp, `Salam, saya sedang cari rumah sewa di ${area ? areaName(area) : 'kawasan …'}.`))}" target="_blank" rel="noopener">WhatsApp ejen</a> – mungkin ada unit yang belum disenaraikan.</div>`;
   const avail = r.filter(l => l.status === 'Available').length;
   $('count').textContent = `${r.length} rumah · ${avail} available`;
-  const areas = [...new Set(L.map(l => l.city))].sort();
-  $('chips').innerHTML = (ref ? `<button class="chip" aria-pressed="true" id="clrRef">Berdekatan ${esc(ref.area)} ✕</button>` : '') + areas.map(a => `<button class="chip" data-area="${esc(a)}" aria-pressed="${$('fArea').value === a}">${esc(a)} (${L.filter(l => l.city === a).length})</button>`).join('');
+  const areas = [...new Set(L.filter(l => String(l.city || '').trim()).map(RS.areaKey))].sort((a, b) => a.split('|')[1].localeCompare(b.split('|')[1]));
+  const dup = c => areas.filter(k => k.split('|')[1] === c).length > 1;
+  $('chips').innerHTML = (ref ? `<button class="chip" aria-pressed="true" id="clrRef">Berdekatan ${esc(ref.area)} ✕</button>` : '') + areas.map(a => { const [st, c] = a.split('|'); return `<button class="chip" data-area="${esc(a)}" aria-pressed="${$('fArea').value === a}">${esc(c)}${dup(c) ? ' ' + (st === RS.KL ? 'KL' : st) : ''} (${L.filter(l => RS.areaKey(l) === a).length})</button>`; }).join('');
   lastR = r; if (view === 'map') updMap(r);
   tray();
 }
@@ -194,8 +197,12 @@ loadSite().then(s => {
   $('topCall').textContent = 'Call ' + (A.phone || ''); $('bigPhone').textContent = A.phone || '';
   $('agentName').textContent = A.name ? `${A.name} · Call / WhatsApp` : '';
   $('foot').textContent = `© ${new Date().getFullYear()} ${A.agency || ''} · ${A.areaServed || ''}`;
-  const areas = [...new Set(L.map(l => l.city))].sort();
-  $('fArea').insertAdjacentHTML('beforeend', areas.map(a => `<option>${esc(a)}</option>`).join(''));
+  const cnt = k => L.filter(l => RS.areaKey(l).toLowerCase() === k.toLowerCase()).length;
+  const groups = Object.assign({}, ...Object.keys(RS.PLACES).map(st => ({ [st]: [...RS.PLACES[st]] })));
+  L.forEach(l => { const st = RS.stateKey(l.state), c = String(l.city || '').trim(); if (!c) return; (groups[st] ||= []); if (!groups[st].some(x => x.toLowerCase() === c.toLowerCase())) groups[st].push(c); });
+  $('fArea').insertAdjacentHTML('beforeend', Object.entries(groups).map(([st, cs]) => { const n = L.filter(l => RS.stateKey(l.state) === st).length;
+    return `<optgroup label="${esc(st)}"><option value="*|${esc(st)}">Semua ${esc(st === RS.KL ? 'Kuala Lumpur' : st)}${n ? ` (${n})` : ''}</option>${cs.sort((a, b) => a.localeCompare(b)).map(c => { const k = st + '|' + c, m = cnt(k); return `<option value="${esc(k)}">${esc(c)}${m ? ` (${m})` : ''}</option>`; }).join('')}</optgroup>`; }).join(''));
+  const areas = [...new Set(L.filter(l => String(l.city || '').trim()).map(RS.areaKey))];
   const av = L.filter(l => l.status === 'Available'), min = av.length ? Math.min(...av.map(l => l.rent)) : 0;
   $('stats').innerHTML = `<div><b>${av.length}</b><span>unit available</span></div><div><b>${areas.length}</b><span>kawasan</span></div>${min ? `<div><b>${rm(min)}</b><span>sewa serendah</span></div>` : ''}`;
   initMap(); render(); hashOpen();

@@ -64,6 +64,17 @@ window.RS = (() => {
   const cover = l => (l.photos && l.photos[0]) ? `<img src="${esc(l.photos[0])}" alt="${esc(l.title)}" loading="lazy">` : houseArt(l);
 
   /* Simpanan IndexedDB ringkas (admin sahaja – kekal di pelayar ini) */
+
+  /* Senarai kawasan untuk penapis (Selangor & W.P. Kuala Lumpur) */
+  const KL = 'W.P. Kuala Lumpur';
+  const PLACES = {
+    'Selangor': ['Ampang', 'Ara Damansara', 'Balakong', 'Bandar Botanic', 'Bandar Mahkota Cheras', 'Bandar Saujana Putra', 'Bandar Sunway', 'Bandar Utama', 'Bangi', 'Banting', 'Batang Kali', 'Batu Caves', 'Batu 9 Cheras', 'Beranang', 'Bestari Jaya', 'Bukit Beruntung', 'Bukit Jelutong', 'Bukit Raja', 'Bukit Sentosa', 'Cheras', 'Cyberjaya', 'Damansara Damai', 'Damansara Perdana', 'Denai Alam', 'Dengkil', 'Elmina', 'Glenmarie', 'Gombak', 'Hulu Kelang', 'Hulu Langat', 'Ijok', 'Jenjarom', 'Jeram', 'Kajang', 'Kapar', 'Kelana Jaya', 'Klang', 'Kota Damansara', 'Kota Kemuning', 'Kuala Kubu Bharu', 'Kuala Selangor', 'Kuang', 'Meru', 'Mutiara Damansara', 'Pandamaran', 'Pandan Indah', 'Pandan Jaya', 'Pelabuhan Klang', 'Petaling Jaya', 'Puchong', 'Puncak Alam', 'Rawang', 'Sabak Bernam', 'Salak Tinggi', 'Sekinchan', 'Selayang', 'Semenyih', 'Sepang', 'Serdang', 'Serendah', 'Seri Kembangan', 'Setia Alam', 'Shah Alam', 'Subang Bestari', 'Subang Jaya', 'Sungai Besar', 'Sungai Buloh', 'Sungai Long', 'Tanjong Karang', 'Tanjung Sepat', 'Telok Panglima Garang', 'USJ', 'Ulu Yam'],
+    [KL]: ['Ampang', 'Bandar Tun Razak', 'Bangsar', 'Bangsar South', 'Batu', 'Brickfields', 'Bukit Bintang', 'Bukit Damansara', 'Bukit Jalil', 'Cheras', 'Chow Kit', 'Damansara Heights', 'Desa ParkCity', 'Desa Petaling', 'Jalan Ipoh', 'Jinjang', 'Kampung Baru', 'Kepong', 'Keramat', 'KLCC', 'Kuchai Lama', 'Mid Valley', 'Mont Kiara', 'Old Klang Road', 'Pantai Dalam', 'Salak Selatan', 'Segambut', 'Sentul', 'Seputeh', 'Setapak', 'Setiawangsa', 'Sri Hartamas', 'Sri Petaling', 'Sungai Besi', 'Taman Desa', 'Taman Melawati', 'Taman Tun Dr Ismail (TTDI)', 'Titiwangsa', 'Wangsa Maju']
+  };
+  const stateKey = s => { s = String(s || '').trim(); if (/kuala\s*lumpur|^w\.?\s*p\.?$|^kl$/i.test(s)) return KL; if (/selangor/i.test(s)) return 'Selangor'; return s || 'Selangor'; };
+  const areaKey = l => stateKey(l.state) + '|' + String(l.city || '').trim();
+  const areaMatch = (l, v) => !v || (v.startsWith('*|') ? stateKey(l.state) === v.slice(2) : areaKey(l).toLowerCase() === v.toLowerCase());
+
   const IDB = (() => {
     let p;
     const db = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open('rumahsewa', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
@@ -78,5 +89,5 @@ window.RS = (() => {
     return draft ? Object.assign({ _draft: true }, draft) : base;
   }
 
-  return { esc, rm, rm2, deposit, MONTHS, MSHORT, parseD, isoD, dateMY, monthName, endDate, tempohText, today, CATS, icon, nearestOf, km, waNum, telHref, waLink, slug, houseArt, cover, IDB, loadSite };
+  return { esc, rm, rm2, deposit, MONTHS, MSHORT, parseD, isoD, dateMY, monthName, endDate, tempohText, today, CATS, icon, nearestOf, km, waNum, telHref, waLink, slug, houseArt, cover, IDB, loadSite, KL, PLACES, stateKey, areaKey, areaMatch };
 })();

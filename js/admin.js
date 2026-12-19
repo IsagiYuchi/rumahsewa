@@ -383,6 +383,10 @@ async function autoSync() {
   } catch (e) {}
 }
 
+/* ---------------- Senarai bandar ---------------- */
+$('dlCity').innerHTML = [...new Set(Object.values(RS.PLACES).flat())].sort((a, b) => a.localeCompare(b)).map(c => `<option value="${esc(c)}">`).join('');
+$('e_city').addEventListener('change', () => { const c = $('e_city').value.trim().toLowerCase(), hit = Object.keys(RS.PLACES).filter(st => RS.PLACES[st].some(x => x.toLowerCase() === c)); if (hit.length === 1) $('e_state').value = hit[0]; });
+
 /* ---------------- Mula ---------------- */
 (async () => {
   S = (await IDB.get('site')) || JSON.parse(JSON.stringify(window.SITE_DATA));
