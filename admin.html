@@ -274,8 +274,8 @@ legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
       <label>Jenis<select id="e_type"><option>Apartment</option><option>Shop Apartment</option><option>Condominium</option><option>Flat</option><option>Teres / Landed</option><option>Semi-D</option><option>Banglo</option><option>Townhouse</option><option>Bilik</option></select></label>
       <label>Status<select id="e_status"><option>Available</option><option>Booked</option><option>Rented</option></select></label>
       <label>Taman / kawasan<input id="e_area"></label>
-      <label>Bandar<input id="e_city"></label>
-      <label>Negeri<input id="e_state" value="Selangor"></label>
+      <label>Bandar<input id="e_city" list="dlCity" autocomplete="off"></label>
+      <label>Negeri<input id="e_state" value="Selangor" list="dlState" autocomplete="off"></label><datalist id="dlCity"></datalist><datalist id="dlState"><option value="Selangor"><option value="W.P. Kuala Lumpur"></datalist>
       <label>Sewa (RM)<input id="e_rent" type="number" min="0"></label>
       <label>Keluasan (sqft)<input id="e_sqft" type="number" min="0"></label>
       <label>Bilik tidur<input id="e_beds" type="number" min="0"></label>
@@ -310,9 +310,9 @@ legend{font:600 17px/1 "Cinzel",Georgia,serif;color:var(--gold2);padding:0 8px}
 
 <dialog id="dueDlg"><div class="dlg-h"><h2>Masa untuk posting!</h2><button id="dueClose">Tutup</button></div><div class="dlg-b" id="dueBody"></div></dialog>
 
-<script src="js/data.js?v=4"></script>
-<script src="js/common.js?v=4"></script>
-<script src="js/agreement.js?v=4"></script>
-<script src="js/admin.js?v=4"></script>
+<script src="js/data.js?v=5"></script>
+<script src="js/common.js?v=5"></script>
+<script src="js/agreement.js?v=5"></script>
+<script src="js/admin.js?v=5"></script>
 </body>
 </html>
