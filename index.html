@@ -9,14 +9,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
-<div id="draftbar" class="draft hide">Anda sedang melihat <b>draf admin</b> (hanya di pelayar ini). Untuk terbitkan, muat turun data.js di Panel Admin &gt; Tetapan.</div>
+<div id="draftbar" class="draft hide" data-i="draft"></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><img src="images/logo-mark.png" alt="" width="34" height="42"><span><b>NIK HILMI</b><small>PROPERTIES</small></span></a>
-  <nav><a href="#senarai" id="navList">Senarai</a><a href="#peta" id="navMap">Peta</a><a href="#hubungi">Hubungi</a></nav>
+  <nav><a href="#senarai" id="navList" data-i="nav.list">Senarai</a><a href="#peta" id="navMap" data-i="nav.map">Peta</a><a href="#hubungi" data-i="nav.contact">Hubungi</a></nav>
+  <div class="lang" role="group" aria-label="Bahasa / Language"><button data-lang="ms" aria-pressed="true" title="Bahasa Melayu">BM</button><button data-lang="en" aria-pressed="false" title="English">EN</button></div>
   <a class="btn sun" id="topCall" href="#">Call</a>
 </div></header>
 
@@ -24,77 +25,78 @@
   <svg class="skyline" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#c99a2e" stroke-width="1" d="M0 110V86h60V60h40v26h30V40h24l12-14 12 14h20v70M198 110V70h50l30-24 30 24v40M310 110V54h70v56M380 110V80h40l25-20 25 20v30M470 110V30h60v80M530 110V66h44v44M574 110V76h30l28-22 28 22h30v34M690 110V44h22V30h26v14h22v66M760 110V82h60V58h46v52M866 110V72l34-26 34 26v38M934 110V38h64v72M998 110V84h50V60h40v50M1088 110V74l30-22 30 22v36h52"/></svg>
   <div class="wrap">
     <div>
-      <p class="eyebrow">Nik Hilmi Properties · Rumah sewa di Selangor</p>
-      <h1>Rumah sewa dekat dengan rutin anda</h1>
-      <p>Lihat gambar, lokasi, deposit masuk dan jarak ke LRT, sekolah, mall dan lebuhraya. Rumah yang anda tanya dah disewa? Semak pilihan berdekatan di sini.</p>
-      <div class="row"><a class="btn sun" href="#senarai">Lihat senarai</a><a class="btn" id="heroWa" href="#" target="_blank" rel="noopener">WhatsApp ejen</a></div>
+      <p class="eyebrow" data-i="hero.eyebrow">Nik Hilmi Properties · Rumah sewa di Selangor</p>
+      <h1 data-i="hero.h1">Rumah sewa dekat dengan rutin anda</h1>
+      <p data-i="hero.p">Lihat gambar, lokasi, deposit masuk dan jarak ke LRT, sekolah, mall dan lebuhraya. Rumah yang anda tanya dah disewa? Semak pilihan berdekatan di sini.</p>
+      <div class="row"><a class="btn sun" href="#senarai" data-i="hero.list">Lihat senarai</a><a class="btn" id="heroWa" data-i="hero.wa" href="#" target="_blank" rel="noopener">WhatsApp ejen</a></div>
       <div class="stats" id="stats"></div>
     </div>
-    <img class="logo" src="images/logo.webp" alt="Logo Nik Hilmi Properties" width="900" height="900">
+    <img class="logo" src="images/logo.webp" alt="Logo Nik Hilmi Properties" data-i-alt="logo.alt" width="900" height="900">
   </div>
 </section>
 
 <div class="filters" id="senarai"><div class="wrap">
-  <input id="q" type="search" placeholder="Cari kawasan, taman, bandar…" aria-label="Cari">
-  <select id="fArea" aria-label="Kawasan"><option value="">Semua kawasan</option></select>
-  <select id="fStatus" aria-label="Status"><option value="">Semua status</option><option value="Available">Available</option><option value="Booked">Booked</option><option value="Rented">Rented</option></select>
-  <select id="fMax" aria-label="Sewa maksimum"><option value="">Sewa maks.</option><option>800</option><option>1000</option><option>1500</option><option>2000</option><option>3000</option></select>
-  <select id="fBeds" aria-label="Bilik"><option value="">Bilik</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
-  <select id="fSort" aria-label="Susun"><option value="status">Susun: Available dulu</option><option value="low">Sewa terendah</option><option value="high">Sewa tertinggi</option><option value="psf">RM/sqft terendah</option><option value="near">Paling dekat dengan…</option></select>
+  <input id="q" type="search" placeholder="Cari kawasan, taman, bandar…" aria-label="Cari" data-i-ph="f.q" data-i-aria="f.qa">
+  <select id="fArea" aria-label="Kawasan" data-i-aria="f.area"><option value="" data-i="f.allArea">Semua kawasan</option></select>
+  <select id="fStatus" aria-label="Status" data-i-aria="f.status"><option value="" data-i="f.allStatus">Semua status</option><option value="Available">Available</option><option value="Booked">Booked</option><option value="Rented">Rented</option></select>
+  <select id="fMax" aria-label="Sewa maksimum" data-i-aria="f.maxa"><option value="" data-i="f.max">Sewa maks.</option><option>800</option><option>1000</option><option>1500</option><option>2000</option><option>3000</option></select>
+  <select id="fBeds" aria-label="Bilik" data-i-aria="f.beds"><option value="" data-i="f.beds">Bilik</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select>
+  <select id="fSort" aria-label="Susun" data-i-aria="f.sort"><option value="status" data-i="s.status">Susun: Available dulu</option><option value="low" data-i="s.low">Sewa terendah</option><option value="high" data-i="s.high">Sewa tertinggi</option><option value="psf" data-i="s.psf">RM/sqft terendah</option><option value="near" data-i="s.near">Paling dekat dengan…</option></select>
 </div></div>
 
 <main class="band"><div class="wrap">
   <div class="bar2">
     <h2 style="margin:0" id="count">Rumah untuk disewa</h2>
     <div class="row">
-      <label class="chk small"><input type="checkbox" id="fNear"> Dekat LRT/MRT/KTM (≤ 2 km)</label>
-      <div class="seg" role="group" aria-label="Paparan"><button id="vList" aria-pressed="true">Senarai</button><button id="vMap" aria-pressed="false">Peta</button></div>
+      <label class="chk small"><input type="checkbox" id="fNear"> <span data-i="f.near">Dekat LRT/MRT/KTM (≤ 2 km)</span></label>
+      <div class="seg" role="group" aria-label="Paparan" data-i-aria="view"><button id="vList" aria-pressed="true" data-i="v.list">Senarai</button><button id="vMap" aria-pressed="false" data-i="v.map">Peta</button></div>
     </div>
   </div>
   <div class="chips" id="chips"></div>
   <div id="listView"><div class="cards" id="list"></div></div>
-  <div id="mapView" class="hide"><div class="mapbox" id="peta"><div id="map"></div><div class="mapnote" id="mapnote"><span><i style="background:#5fd394"></i>Available</span><span><i style="background:#e0bb5a"></i>Booked</span><span><i style="background:#8d95a3"></i>Rented</span><span>Klik pin untuk lihat rumah.</span></div></div></div>
+  <div id="mapView" class="hide"><div class="mapbox" id="peta"><div id="map"></div><div class="mapnote" id="mapnote"><span><i style="background:#5fd394"></i>Available</span><span><i style="background:#e0bb5a"></i>Booked</span><span><i style="background:#8d95a3"></i>Rented</span><span data-i="map.tip">Klik pin untuk lihat rumah.</span></div></div></div>
 </div></main>
 
 <section class="contact band" id="hubungi"><div class="wrap">
   <div>
-    <h2>Berminat? Hubungi ejen terus</h2>
-    <p class="muted" style="margin:0 0 4px">Viewing boleh diaturkan. Siapa cepat, dia dapat!</p>
+    <h2 data-i="c.h2">Berminat? Hubungi ejen terus</h2>
+    <p class="muted" style="margin:0 0 4px" data-i="c.p">Viewing boleh diaturkan. Siapa cepat, dia dapat!</p>
     <a class="big" id="bigPhone" href="#"></a>
     <span id="agentName" style="font-weight:700"></span>
   </div>
-  <div class="row"><a class="btn sun" id="ctaCall" href="#">Call sekarang</a><a class="btn wa" id="ctaWa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
+  <div class="row"><a class="btn sun" id="ctaCall" href="#" data-i="c.call">Call sekarang</a><a class="btn wa" id="ctaWa" href="#" target="_blank" rel="noopener">WhatsApp</a></div>
 </div></section>
-<footer><div class="wrap"><span id="foot"></span><span>By Nik Muhammad Hilmi · Property Agent</span><a href="admin.html">Panel ejen</a></div></footer>
+<footer><div class="wrap"><span id="foot"></span><span>By Nik Muhammad Hilmi · Property Agent</span><a href="admin.html" data-i="foot.panel">Panel ejen</a></div></footer>
 
 <a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3a.4.4 0 000-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.8 11.9 11.9 0 004.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 001.8-1.3 2.3 2.3 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg></a>
 
-<div class="tray hide" id="tray"><span id="trayTxt"></span><button class="sun" id="trayGo">Bandingkan</button><button id="trayClr" aria-label="Kosongkan">Kosongkan</button></div>
+<div class="tray hide" id="tray"><span id="trayTxt"></span><button class="sun" id="trayGo" data-i="compare">Bandingkan</button><button id="trayClr" data-i="clear">Kosongkan</button></div>
 
-<dialog id="dlg"><div class="dlg-h"><h2 id="dTitle"></h2><button id="dShare">Kongsi</button><button id="dClose" aria-label="Tutup">Tutup</button></div><div class="dlg-b" id="dBody"></div></dialog>
-<dialog id="cmpDlg"><div class="dlg-h"><h2>Bandingkan rumah</h2><button id="cClose">Tutup</button></div><div class="dlg-b" id="cBody"></div></dialog>
-<dialog id="appDlg"><div class="dlg-h"><h2>Saya nak sewa rumah ini</h2><button id="aClose">Tutup</button></div>
+<dialog id="dlg"><div class="dlg-h"><h2 id="dTitle"></h2><button id="dShare" data-i="share">Kongsi</button><button id="dClose" data-i="close">Tutup</button></div><div class="dlg-b" id="dBody"></div></dialog>
+<dialog id="cmpDlg"><div class="dlg-h"><h2 data-i="cmp.h2">Bandingkan rumah</h2><button id="cClose" data-i="close">Tutup</button></div><div class="dlg-b" id="cBody"></div></dialog>
+<dialog id="appDlg"><div class="dlg-h"><h2 data-i="app.h2">Saya nak sewa rumah ini</h2><button id="aClose" data-i="close">Tutup</button></div>
   <form class="dlg-b" id="appForm">
     <p class="muted small" id="aFor" style="margin-top:0"></p>
     <div class="grid2">
-      <label>Nama penuh (seperti IC)<input id="a_name" required autocomplete="name"></label>
-      <label>No. Kad Pengenalan<input id="a_ic" required placeholder="xxxxxx-xx-xxxx"></label>
-      <label>No. telefon bimbit<input id="a_phone" required type="tel" autocomplete="tel"></label>
-      <label>Pekerjaan<input id="a_job"></label>
-      <label>Alamat tetap / asal<input id="a_addr"></label>
-      <label>Alamat tempat kerja<input id="a_work"></label>
-      <label>Bilangan penghuni<input id="a_pax" type="number" min="1" value="2"></label>
-      <label>Tarikh nak masuk<input id="a_start" type="date"></label>
-      <label>Tempoh sewa<select id="a_term"><option value="12">1 tahun</option><option value="24">2 tahun</option><option value="6">6 bulan</option></select></label>
+      <label><span data-i="a.name">Nama penuh (seperti IC)</span><input id="a_name" required autocomplete="name"></label>
+      <label><span data-i="a.ic">No. Kad Pengenalan</span><input id="a_ic" required placeholder="xxxxxx-xx-xxxx"></label>
+      <label><span data-i="a.phone">No. telefon bimbit</span><input id="a_phone" required type="tel" autocomplete="tel"></label>
+      <label><span data-i="a.job">Pekerjaan</span><input id="a_job"></label>
+      <label><span data-i="a.addr">Alamat tetap / asal</span><input id="a_addr"></label>
+      <label><span data-i="a.work">Alamat tempat kerja</span><input id="a_work"></label>
+      <label><span data-i="a.pax">Bilangan penghuni</span><input id="a_pax" type="number" min="1" value="2"></label>
+      <label><span data-i="a.start">Tarikh nak masuk</span><input id="a_start" type="date"></label>
+      <label><span data-i="a.term">Tempoh sewa</span><select id="a_term"><option value="12" data-i="a.y1">1 tahun</option><option value="24" data-i="a.y2">2 tahun</option><option value="6" data-i="a.m6">6 bulan</option></select></label>
     </div>
-    <p class="small muted">Maklumat ini dihantar terus ke WhatsApp ejen untuk penyediaan perjanjian sewa. Selepas mesej dihantar, sila lampirkan gambar IC (depan &amp; belakang) di dalam chat WhatsApp yang sama.</p>
-    <div class="row"><button class="wa" type="submit">Hantar melalui WhatsApp</button></div>
+    <p class="small muted" data-i="a.note">Maklumat ini dihantar terus ke WhatsApp ejen untuk penyediaan perjanjian sewa. Selepas mesej dihantar, sila lampirkan gambar IC (depan &amp; belakang) di dalam chat WhatsApp yang sama.</p>
+    <div class="row"><button class="wa" type="submit" data-i="a.send">Hantar melalui WhatsApp</button></div>
   </form>
 </dialog>
 
 <script>document.write('<script src="js/data.js?t=' + Date.now() + '"><\/script>')</script>
-<script src="js/common.js?v=6"></script>
+<script src="js/common.js?v=7"></script>
+<script src="js/i18n.js?v=7"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="js/site.js?v=6"></script>
+<script src="js/site.js?v=7"></script>
 </body>
 </html>
